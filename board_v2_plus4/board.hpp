@@ -184,6 +184,8 @@ namespace board {
 	void lcd_spi_write();
 	void lcd_spi_read();
 	void lcd_spi_slow();
+	// screen capture over USB: read the panel within its read-clock limit
+	void lcd_spi_capture(bool on);
 
 	// bits must be 16 or 8
 	uint32_t lcd_spi_transfer(uint32_t sdi, int bits);
