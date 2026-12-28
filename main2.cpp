@@ -967,6 +967,7 @@ static void cmdRegisterWrite(int address) {
 			// after a read (it goes on with the old row), and reads cleanly
 			// only well below the write speed: read the whole frame with one
 			// MEMORY READ at 3.75 MHz
+			ili9341_spi_wait_bulk();     // let the last draw finish at its own speed
 			lcd_spi_capture(true);
 			ili9341_read_begin(0, 0, meta.width, meta.height);
 			for (int y=0; y < meta.height; y+=1){
