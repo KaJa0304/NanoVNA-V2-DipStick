@@ -497,6 +497,38 @@ ili9341_read_memory(int x, int y, int w, int h, uint16_t *out)
 	CS_HIGH;
 }
 
+#if defined(DISPLAY_RGB666) || defined(DISPLAY_RGB666_AUTO)
+void
+ili9341_read_begin(int x, int y, int w, int h)
+{
+	uint32_t xx = __REV16(x | ((x + w - 1) << 16));
+	uint32_t yy = __REV16(y | ((y + h - 1) << 16));
+	ili9341_spi_wait_bulk();
+	send_command(ILI9341_COLUMN_ADDRESS_SET, 4, (uint8_t *)&xx);
+	send_command(ILI9341_PAGE_ADDRESS_SET, 4, (uint8_t*)&yy);
+	send_command(0x2E, 0, NULL);
+	ssp_sendrecvdata(0);                // dummy byte
+}
+
+void
+ili9341_read_pixels(int n, uint16_t *out)
+{
+	while (n-- > 0) {                   // 3 bytes a pixel, 6 bits a colour
+		uint8_t r, g, b;
+		r = ssp_sendrecvdata(0);
+		g = ssp_sendrecvdata(0);
+		b = ssp_sendrecvdata(0);
+		*out++ = RGB565(r,g,b);
+	}
+}
+
+void
+ili9341_read_end(void)
+{
+	CS_HIGH;
+}
+#endif
+
 // The last MEMORY ACCESS CONTROL sent after start-up (0xFF: none yet)
 static uint8_t madctl_now = 0xFF;
 

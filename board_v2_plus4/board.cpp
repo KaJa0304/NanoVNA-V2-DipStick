@@ -317,6 +317,10 @@ namespace board {
 	void lcd_spi_slow() {
 		spi_set_baudrate_prescaler(SPI1, SPI_CR1_BR_FPCLK_DIV_16);
 	}
+	void lcd_spi_capture(bool on) {
+		// 120 MHz / 32 = 3.75 MHz; reads need a clock period of 150 ns or more
+		spi_set_baudrate_prescaler(SPI1, on ? SPI_CR1_BR_FPCLK_DIV_32 : SPI_CR1_BR_FPCLK_DIV_4);
+	}
 	void spi_drop_read() {
 		(void)SPI_DR(SPI1); // Cleanup read buffers in SPI hardware
 		(void)SPI_DR(SPI1);

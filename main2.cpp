@@ -961,6 +961,25 @@ static void cmdRegisterWrite(int address) {
 
 		// use uint16_t ili9341_spi_buffers for read buffer
 		static_assert(meta.width * 2 <= sizeof(ili9341_spi_buffers));
+#if defined(DT_PLUS4) && (defined(DISPLAY_RGB666) || defined(DISPLAY_RGB666_AUTO))
+		if (ili9341_rgb666) {
+			// The ILI9488 sends 3 bytes a pixel, often ignores a new address
+			// after a read (it goes on with the old row), and reads cleanly
+			// only well below the write speed: read the whole frame with one
+			// MEMORY READ at 3.75 MHz
+			ili9341_spi_wait_bulk();     // let the last draw finish at its own speed
+			lcd_spi_capture(true);
+			ili9341_read_begin(0, 0, meta.width, meta.height);
+			for (int y=0; y < meta.height; y+=1){
+				ili9341_read_pixels(meta.width, ili9341_spi_buffers);
+				serial.print((char*) ili9341_spi_buffers, meta.width * 2);
+			}
+			ili9341_read_end();
+			lcd_spi_capture(false);
+			usbCaptureMode = false;
+			return;
+		}
+#endif
 		for (int y=0; y < meta.height; y+=1){
 			ili9341_read_memory(0, y, meta.width, 1, ili9341_spi_buffers);
 			serial.print((char*) ili9341_spi_buffers, meta.width * 2 * 1);
