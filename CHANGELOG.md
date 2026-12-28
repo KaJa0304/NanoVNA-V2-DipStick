@@ -81,6 +81,13 @@ Port changes:
   `DT-2.01 · Plus4 1.1 ·` and the screen's ID bytes. Highspeedy's Plus4 now
   calibrates without the false warning, and KaJa0304's ILI9488 unit runs it with
   no change (#4). Calibrations are kept.
+- **Plus4 release V2-1.2-plus4**: the screen capture over USB
+  (`tools/screenshot.py`) works on the ILI9488 Plus4 screen, where it gave only
+  stripes. That screen sends 3 bytes a pixel, often ignores the next row's
+  address after a read, and reads cleanly only at a lower speed, so the whole
+  frame is now read in one go. By KaJa0304 (#27), tested on their unit. The
+  usual Plus4 screen keeps the old code. About reads `Plus4 1.2`.
+  162,408 bytes. Calibrations are kept.
 
 Tested on a real SAA-2N: the THRU step, Loss / Gain through a cable, the
 PORT 2 screens, Custom range and Tune Mode. Calibrations, settings and saved
